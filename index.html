@@ -6,6 +6,8 @@
 <title>AI 视频综合查看程序 · 能力与交付说明</title>
 <meta name="description" content="Windows 桌面端 AI 视频综合查看程序：多路 RTSP 实时预览、NVR 录像回放、GB/T 28181 接入、YOLO 实时识别与语音报警，支持模型热切换与一键部署。">
 <meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b0e13'/%3E%3Ccircle cx='12' cy='12' r='6' fill='none' stroke='%233ea6ff' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%233ea6ff'/%3E%3C/svg%3E">
+
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI 视频综合查看程序 · 能力与交付说明">
 <meta property="og:description" content="多路预览、NVR 回放、YOLO 识别、模型热切换、报警闭环，Windows 单机可部署。">
@@ -471,8 +473,11 @@ git push -u origin main
         setTimeout(function(){ btn.textContent = old; }, 1400);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
-      } else { fallbackCopy(text); done(); }
+        navigator.clipboard.writeText(text).catch(function(){ fallbackCopy(text); });
+      } else {
+        fallbackCopy(text);
+      }
+      done();
     });
   });
 
