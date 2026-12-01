@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 视频综合查看程序 · 能力与交付说明</title>
+<meta name="description" content="Windows 桌面端 AI 视频综合查看程序：多路 RTSP 实时预览、NVR 录像回放、GB/T 28181 接入、YOLO 实时识别与语音报警，支持模型热切换与一键部署。">
+<meta name="theme-color" content="#0b0e13">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 视频综合查看程序 · 能力与交付说明">
+<meta property="og:description" content="多路预览、NVR 回放、YOLO 识别、模型热切换、报警闭环，Windows 单机可部署。">
+<style>
+:root{
+  --bg:#0b0e13; --panel:#12151c; --panel2:#171b24; --line:#1f2635; --line2:#2a3346;
+  --text:#dfe3ea; --muted:#8b93a7; --dim:#6b7386; --accent:#3ea6ff; --accent2:#31c48d;
+  --warn:#e0a800; --danger:#e5484d; --radius:14px; --max:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text); overflow-x:hidden;
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#06121f;padding:8px 14px;z-index:99}
+.skip:focus{left:12px;top:12px}
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(11,14,19,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:18px;height:60px;max-width:var(--max);margin:0 auto;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px;color:var(--text)}
+.brand svg{width:26px;height:26px;flex:none}
+.brand small{font-weight:400;color:var(--muted);font-size:12px;margin-left:2px}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--muted);padding:7px 11px;border-radius:8px;font-size:14px}
+.links a:hover{color:var(--text);background:var(--panel2);text-decoration:none}
+.links a.active{color:var(--accent);background:rgba(62,166,255,.1)}
+.burger{display:none;margin-left:auto;background:var(--panel2);border:1px solid var(--line2);color:var(--text);
+  border-radius:9px;width:40px;height:36px;font-size:18px;cursor:pointer}
+@media (max-width:860px){
+  .burger{display:block}
+  .links{display:none;position:absolute;top:60px;left:0;right:0;background:var(--panel);border-bottom:1px solid var(--line);
+    padding:10px 20px 16px;flex-direction:column;gap:2px}
+  .links.open{display:flex}
+  .links a{padding:10px 6px}
+}
+/* ---------- hero ---------- */
+.hero{padding:64px 0 40px;background:
+  radial-gradient(900px 380px at 82% -10%,rgba(62,166,255,.16),transparent 60%),
+  radial-gradient(700px 300px at 8% 0%,rgba(49,196,141,.08),transparent 55%)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr;gap:28px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:13px;letter-spacing:1px;
+  border:1px solid rgba(62,166,255,.3);background:rgba(62,166,255,.08);padding:4px 12px;border-radius:999px}
+.hero h1{font-size:clamp(30px,4.2vw,46px);line-height:1.2;margin:16px 0 14px;letter-spacing:-.5px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{color:var(--muted);font-size:clamp(15px,1.6vw,18px);margin:0 0 22px;max-width:620px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.badge{font-size:12.5px;color:var(--muted);border:1px solid var(--line2);background:var(--panel);
+  padding:5px 11px;border-radius:999px}
+.badge b{color:var(--text);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font-size:15px;
+  border:1px solid transparent;cursor:pointer;transition:.15s}
+.btn-primary{background:linear-gradient(180deg,#4cb2ff,#2f8fe0);color:#04121f;font-weight:700}
+.btn-primary:hover{filter:brightness(1.07);text-decoration:none}
+.btn-ghost{background:var(--panel);border-color:var(--line2);color:var(--text)}
+.btn-ghost:hover{background:var(--panel2);text-decoration:none}
+/* ---------- hero mock ---------- */
+.mock{background:linear-gradient(180deg,#0f131a,#0b0e13);border:1px solid var(--line2);border-radius:16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden;font-size:12px}
+.mock-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:#141922}
+.dot{width:9px;height:9px;border-radius:50%;background:#2b3446}
+.dot.r{background:#e5484d}.dot.y{background:#e0a800}.dot.g{background:#31c48d}
+.mock-title{color:var(--muted);font-size:11.5px;margin-left:6px}
+.mock-body{display:grid;grid-template-columns:56px 1fr 96px;min-height:250px}
+.mock-side{border-right:1px solid var(--line);padding:8px 6px;display:flex;flex-direction:column;gap:7px}
+.mock-chip{height:16px;border-radius:4px;background:#1b2230}
+.mock-chip.on{background:rgba(62,166,255,.35)}
+.mock-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px}
+.cam{position:relative;background:radial-gradient(circle at 35% 30%,#1d2a3a,#0d1219 70%);
+  border:1px solid #1b2230;border-radius:6px;aspect-ratio:16/10;overflow:hidden}
+.cam:after{content:"";position:absolute;inset:0;background-image:
+  linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:22px 22px}
+.cam .hud{position:absolute;left:6px;top:5px;font-size:9.5px;color:#cfe3ff;z-index:2}
+.cam .box{position:absolute;left:34%;top:38%;width:22%;height:34%;border:1.5px solid #ff4d4f;border-radius:2px;z-index:2}
+.cam .box b{position:absolute;left:-1px;top:-15px;background:#ff4d4f;color:#111;font-size:8.5px;padding:0 4px;border-radius:2px}
+.mock-alarm{border-left:1px solid var(--line);padding:7px 7px;display:flex;flex-direction:column;gap:6px}
+.mock-alarm .row{height:14px;border-radius:3px;background:#1b2230}
+.mock-alarm .row.hot{background:rgba(229,72,77,.28)}
+.mock-foot{border-top:1px solid var(--line);padding:6px 10px;color:var(--dim);font-size:10.5px;display:flex;gap:14px}
+/* ---------- sections ---------- */
+section{padding:56px 0;border-top:1px solid rgba(31,38,53,.7)}
+.sec-head{max-width:760px;margin-bottom:26px}
+.kicker{color:var(--accent);font-size:12.5px;letter-spacing:1.6px;text-transform:uppercase}
+h2{font-size:clamp(23px,2.8vw,32px);margin:8px 0 10px;letter-spacing:-.3px}
+.sec-head p{color:var(--muted);margin:0}
+.grid{display:grid;gap:16px}
+.grid>*{min-width:0}
+.code,.code pre{max-width:100%}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:980px){.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:680px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{font-size:16.5px;margin:0 0 8px;display:flex;align-items:center;gap:9px}
+.card p{color:var(--muted);font-size:14px;margin:0}
+.icon{width:30px;height:30px;border-radius:9px;background:rgba(62,166,255,.12);display:grid;place-items:center;flex:none}
+.icon svg{width:17px;height:17px;stroke:var(--accent);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+@media (max-width:780px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:26px;color:var(--text);letter-spacing:-.5px}
+.stat span{color:var(--muted);font-size:12.5px}
+/* feature details */
+.feat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:0;overflow:hidden}
+.feat summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;align-items:center;gap:12px}
+.feat summary::-webkit-details-marker{display:none}
+.feat summary .tag{font-size:11px;color:var(--accent);border:1px solid rgba(62,166,255,.35);
+  background:rgba(62,166,255,.08);padding:2px 8px;border-radius:999px;flex:none}
+.feat summary h3{margin:0;font-size:16px;flex:1}
+.feat summary .chev{color:var(--muted);transition:transform .2s}
+.feat[open] summary .chev{transform:rotate(90deg)}
+.feat .body{padding:0 20px 18px;border-top:1px solid var(--line)}
+.feat dl{display:grid;grid-template-columns:86px 1fr;gap:8px 12px;margin:14px 0 0;font-size:13.5px}
+.feat dt{color:var(--dim)}
+.feat dd{margin:0;color:var(--muted)}
+.feat dd b{color:var(--text);font-weight:600}
+/* architecture */
+.arch{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;overflow-x:auto}
+.layer{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;padding:10px 0}
+.layer+.layer{border-top:1px dashed var(--line)}
+.layer .lbl{color:var(--dim);font-size:12px;text-align:right}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line2);background:#0f131a;color:var(--muted);font-size:12.5px;padding:5px 10px;border-radius:8px}
+.pill.key{border-color:rgba(62,166,255,.4);color:#cfe8ff;background:rgba(62,166,255,.08)}
+/* acceptance */
+.check{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:12px 14px;cursor:pointer}
+.item:hover{border-color:var(--line2)}
+.item input{margin-top:4px;width:17px;height:17px;accent-color:var(--accent);flex:none;cursor:pointer}
+.item span{font-size:14px;color:var(--muted)}
+.item input:checked+span{color:var(--text)}
+.progress{display:flex;align-items:center;gap:14px;margin:16px 0 4px}
+.bar{flex:1;height:8px;background:#0f131a;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8fe0,#31c48d);transition:width .25s}
+.progress em{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}
+/* code */
+.code{background:#0a0d12;border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.code header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);
+  color:var(--dim);font-size:12px;background:#0e1219}
+.code pre{margin:0;padding:14px;overflow-x:auto;font-size:12.8px;line-height:1.65;color:#c8d3e6;
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace}
+.copy{background:var(--panel2);border:1px solid var(--line2);color:var(--muted);font-size:12px;
+  padding:3px 10px;border-radius:7px;cursor:pointer}
+.copy:hover{color:var(--text)}
+/* faq */
+details.faq{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:0;margin-bottom:10px}
+details.faq summary{cursor:pointer;padding:14px 16px;font-size:14.5px;color:var(--text);list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq p{margin:0;padding:0 16px 16px;color:var(--muted);font-size:13.8px}
+/* footer */
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--dim);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);
+  background:var(--panel2);color:var(--text);cursor:pointer;display:none;place-items:center;font-size:16px;z-index:40}
+.top.show{display:grid}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4" fill="none" stroke="#3ea6ff" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#3ea6ff" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="#3ea6ff"/></svg>
+      AI 视频综合查看程序 <small>v1.1</small>
+    </div>
+    <button class="burger" id="burger" aria-label="展开导航" aria-expanded="false">☰</button>
+    <nav class="links" id="links" aria-label="主导航">
+      <a href="#overview">概览</a>
+      <a href="#capabilities">能力</a>
+      <a href="#features">四项迭代</a>
+      <a href="#architecture">架构</a>
+      <a href="#acceptance">验收</a>
+      <a href="#deploy">部署</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="overview">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">内部自用 · Windows 10/11 · 本地运行</span>
+      <h1>把 16 路视频、NVR 回放与 <em>AI 识别</em>，收进一个桌面窗口</h1>
+      <p class="lead">多路 RTSP 实时预览、NVR 录像回放、GB/T 28181 接入、YOLO 实时识别与语音报警。
+        单机部署、数据不出内网，模型可随时导入切换。</p>
+      <div class="badges">
+        <span class="badge"><b>16</b> 路并发</span>
+        <span class="badge"><b>27 ms</b> 单帧推理</span>
+        <span class="badge"><b>239 MB</b> 绿色包</span>
+        <span class="badge"><b>49</b> 项自测</span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary" href="#features">查看本次四项迭代 →</a>
+        <a class="btn btn-ghost" href="#deploy">部署与运行</a>
+      </div>
+    </div>
+
+    <div class="mock" aria-label="界面示意">
+      <div class="mock-bar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+        <span class="mock-title">AI 视频综合查看程序 — 4 分屏</span></div>
+      <div class="mock-body">
+        <div class="mock-side">
+          <div class="mock-chip on"></div><div class="mock-chip"></div>
+          <div class="mock-chip"></div><div class="mock-chip on"></div>
+          <div class="mock-chip"></div><div class="mock-chip"></div>
+        </div>
+        <div class="mock-grid">
+          <div class="cam"><span class="hud">● 国标测试相机 15 fps</span>
+            <i class="box"><b>人员 0.92</b></i></div>
+          <div class="cam"><span class="hud">● 大门 15 fps</span></div>
+          <div class="cam"><span class="hud">● 仓库 15 fps</span>
+            <i class="box" style="left:55%;top:44%;width:18%;height:28%"><b>车辆 0.87</b></i></div>
+          <div class="cam"><span class="hud">● 通道 15 fps</span></div>
+        </div>
+        <div class="mock-alarm">
+          <div class="row hot"></div><div class="row"></div><div class="row"></div>
+          <div class="row hot"></div><div class="row"></div><div class="row"></div>
+          <div class="row"></div><div class="row"></div>
+        </div>
+      </div>
+      <div class="mock-foot"><span>设备 4/4 在线</span><span>拉流 4 路 60 fps</span><span>AI 23 ms/帧</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="capabilities">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Capabilities</div>
+      <h2>一套程序覆盖“看、控、存、算”</h2>
+      <p>沿用既有架构：FFmpeg 解码、PySide6 界面、SQLite 存储、ONNX Runtime 推理，全部在本机完成。</p>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 7h13v10H3z"/><path d="M16 10l5-3v10l-5-3"/></svg></span>多路接入</h3>
+        <p>RTSP 主/子码流、RTMP、HTTP-FLV、HLS；断流看门狗与指数退避重连，16 路子码流稳定预览。</p></div>
+      <div class="card"><h3><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M3 12h18"/></svg></span>宫格与全屏</h3>
+        <p>1/2/4/9/16 分屏、双击全屏、拖拽换位、布局持久化；切换布局不重建拉流。</p></div>
+      <div class="card"><h3><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>NVR 回放</h3>
+        <p>海康 ISAPI 检索精确切片，RTSP/FLV 时间段回放；拖动即按新时间点重连，零 SDK 依赖。</p></div>
+      <div class="card"><h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span>GB/T 28181</h3>
+        <p>对接 WVP + ZLMediaKit：注册、目录、点播、云台；554 被墙时自动改用平台返回的 HTTP-FLV。</p></div>
+      <div class="card"><h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg></span>录像与报警</h3>
+        <p>流拷贝切片、配额清理；检测框叠加、带标注截图、事件入库、TTS 播报与冷却去抖。</p></div>
+      <div class="card"><h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 21h8M12 17v4"/><path d="M8 11l2 2-2 2"/></svg></span>一键部署</h3>
+        <p>源码一键装 / 绿色包 / 安装器三形态；自带 <code>--selftest</code>，缺依赖 1 秒内报出原因。</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>≤500 ms</b><span>局域网端到端延迟目标</span></div>
+      <div class="stat"><b>15 fps</b><span>宫格预览实测（16 路可降至 10）</span></div>
+      <div class="stat"><b>0.02 s</b><span>37 条报警事件清除耗时</span></div>
+      <div class="stat"><b>0</b><span>近期运行日志中的 ERROR</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">This iteration</div>
+      <h2>本次迭代：四项功能改造</h2>
+      <p>在既有界面上增量完成，数据结构自动迁移，不破坏原有设备、模型与报警数据。</p>
+    </div>
+    <div class="grid g2">
+      <details class="feat" open>
+        <summary><span class="tag">01 模型</span><h3>导入与热切换</h3><span class="chev">›</span></summary>
+        <div class="body"><dl>
+          <dt>改动点</dt><dd>新增模型库（导入 / 列表 / 删除 / 使用）与工具栏模型下拉；切换在推理线程内完成，<b>无需重启拉流</b>。</dd>
+          <dt>数据结构</dt><dd>新增 <code>models</code> 表；配置同步 <code>ai.kind / ai.model</code>。</dd>
+          <dt>异常处理</dt><dd>格式/大小/加载校验失败不落盘、不覆盖；切换失败自动回退原模型；使用中禁止删除。</dd>
+          <dt>自测</dt><dd>损坏 ONNX、截断文件、同名导入、热切换、旧模型回退均通过。</dd>
+        </dl></div>
+      </details>
+      <details class="feat">
+        <summary><span class="tag">02 预览</span><h3>单路画面关闭</h3><span class="chev">›</span></summary>
+        <div class="body"><dl>
+          <dt>改动点</dt><dd>悬停显示 ×、右键菜单、关闭确认；关闭后画面自动补位，设备树双击即可重开。</dd>
+          <dt>数据结构</dt><dd>仅更新 <code>ui_layout.json</code> 的 <code>cells</code> 顺序。</dd>
+          <dt>异常处理</dt><dd>空格子无入口；<b>仅剩一路时禁止关闭</b>并提示，避免误操作。</dd>
+          <dt>自测</dt><dd>删除中间项后前移、复用空位、最后一路保护均通过。</dd>
+        </dl></div>
+      </details>
+      <details class="feat">
+        <summary><span class="tag">03 报警</span><h3>事件清除</h3><span class="chev">›</span></summary>
+        <div class="body"><dl>
+          <dt>改动点</dt><dd>报警面板新增「清除」，二次确认写明不可恢复；清除事件与关联截图并反馈耗时。</dd>
+          <dt>数据结构</dt><dd><code>delete_all_events()</code> 返回条数与去重截图路径；仅删除截图目录内文件。</dd>
+          <dt>异常处理</dt><dd>无事件时提示、取消不改动、截图占用单独计数，不影响其他数据。</dd>
+          <dt>自测</dt><dd>37 条事件 + 37 张截图，0.02 s 清空；设备与模型数量不变。</dd>
+        </dl></div>
+      </details>
+      <details class="feat">
+        <summary><span class="tag">04 详情</span><h3>报警详情与人员确认</h3><span class="chev">›</span></summary>
+        <div class="body"><dl>
+          <dt>改动点</dt><dd>单击显示截图 + 文字描述（类别/时间/置信度/标注框）；双击打开详情窗，可填写人员确认。</dd>
+          <dt>数据结构</dt><dd><code>events</code> 增加 <code>confirm_text / confirm_at</code>，旧库自动迁移。</dd>
+          <dt>异常处理</dt><dd>事件被清除或截图丢失时给出空状态；允许留空保存；切换事件同步刷新，避免串数据。</dd>
+          <dt>自测</dt><dd>保存后入库、重新打开回显、空值保存、切换刷新均通过。</dd>
+        </dl></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Architecture</div>
+      <h2>四层结构，故障隔离</h2>
+      <p>UI 只做绘制；业务层与 Qt 无关；解码与推理在独立线程/进程中；协议与国标交给成熟组件。</p>
+    </div>
+    <div class="arch" role="img" aria-label="架构分层示意">
+      <div class="layer"><div class="lbl">界面层</div><div class="pills">
+        <span class="pill key">PySide6 主窗口</span><span class="pill">设备树</span><span class="pill">自绘宫格</span>
+        <span class="pill">报警面板</span><span class="pill">回放页</span><span class="pill">模型库</span></div></div>
+      <div class="layer"><div class="lbl">业务层</div><div class="pills">
+        <span class="pill key">StreamManager</span><span class="pill">AiRuntime</span><span class="pill">AlarmService</span>
+        <span class="pill">RecordingService</span><span class="pill">GbClient</span></div></div>
+      <div class="layer"><div class="lbl">能力层</div><div class="pills">
+        <span class="pill key">FFmpeg 子进程</span><span class="pill">ONNX Runtime</span><span class="pill">Pillow 标注</span>
+        <span class="pill">SAPI / Edge-TTS</span><span class="pill">WVP · ZLMediaKit</span></div></div>
+      <div class="layer"><div class="lbl">数据层</div><div class="pills">
+        <span class="pill key">SQLite（WAL）</span><span class="pill">DPAPI 加密</span><span class="pill">截图 / 切片</span>
+        <span class="pill">YAML 配置</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="acceptance">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Acceptance</div>
+      <h2>验收清单</h2>
+      <p>勾选进度会保存在浏览器本地（localStorage），刷新不丢；清空浏览器数据即可重置。</p>
+    </div>
+    <div class="progress"><div class="bar"><i id="barFill"></i></div><em id="barText">0 / 10</em></div>
+    <div class="check" id="checklist">
+      <label class="item"><input type="checkbox" data-k="a1"><span>模型库可导入 .pt / .onnx，损坏文件被拒绝且原模型不受影响</span></label>
+      <label class="item"><input type="checkbox" data-k="a2"><span>切换模型无需重启拉流，画面不中断</span></label>
+      <label class="item"><input type="checkbox" data-k="a3"><span>关闭单路后其余画面自动补位，设备树可重新打开</span></label>
+      <label class="item"><input type="checkbox" data-k="a4"><span>仅剩一路时禁止关闭并给出提示</span></label>
+      <label class="item"><input type="checkbox" data-k="a5"><span>清除报警事件有二次确认与“不可恢复”提示</span></label>
+      <label class="item"><input type="checkbox" data-k="a6"><span>清除只影响事件与截图，设备、模型、录像不变</span></label>
+      <label class="item"><input type="checkbox" data-k="a7"><span>单击事件显示截图、类别、时间与置信度</span></label>
+      <label class="item"><input type="checkbox" data-k="a8"><span>详情窗可填写并保存人员确认</span></label>
+      <label class="item"><input type="checkbox" data-k="a9"><span>重新打开同一事件可回显已保存的确认内容</span></label>
+      <label class="item"><input type="checkbox" data-k="a10"><span>桌面端与移动端均无横向滚动、无元素重叠</span></label>
+    </div>
+  </div>
+</section>
+
+<section id="deploy">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Deploy</div>
+      <h2>运行与部署</h2>
+      <p>程序本身是 Windows 桌面应用；本页是单文件介绍页，可部署到任意静态托管。</p>
+    </div>
+    <div class="grid g2">
+      <div>
+        <h3 style="font-size:15px;margin:0 0 4px">本地运行</h3>
+        <div class="code"><header><span>PowerShell</span><button class="copy" data-copy="cmd1">复制</button></header>
+<pre id="cmd1">python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+python -m app.main --selftest
+python -m app.main --demo</pre></div>
+        <h3 style="font-size:15px;margin:14px 0 4px">打包</h3>
+        <div class="code"><header><span>PowerShell</span><button class="copy" data-copy="cmd2">复制</button></header>
+<pre id="cmd2">.\\deploy\\build.ps1 -Verify
+.\\deploy\\build-installer.ps1</pre></div>
+      </div>
+      <div>
+        <h3 style="font-size:15px;margin:0 0 4px">发布本页面（GitHub Pages）</h3>
+        <div class="code"><header><span>Bash</span><button class="copy" data-copy="cmd3">复制</button></header>
+<pre id="cmd3">mkdir avp-site && cd avp-site
+cp ../site/index.html .
+git init && git add . && git commit -m "docs: project page"
+git branch -M main
+git remote add origin https://github.com/&lt;user&gt;/&lt;repo&gt;.git
+git push -u origin main
+# Settings → Pages → Source: Deploy from a branch → main / (root)</pre></div>
+        <p style="color:var(--muted);font-size:13px;margin:8px 0 0">
+          或用 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a> 直接拖入 <code>index.html</code>，
+          免命令行；Cloudflare Pages 亦支持上传单文件。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">FAQ</div><h2>常见问题</h2></div>
+    <details class="faq"><summary>为什么 RTSP 554 连不上，但页面里说能看？</summary>
+      <p>平台安全组常只开放 80/443/800/18080。程序会调用 WVP 点播接口，优先使用返回的 HTTP-FLV（800 端口），而不死磕 554；断流时自动重新点播。</p></details>
+    <details class="faq"><summary>AI 框显示了，但没有报警声音？</summary>
+      <p>检测类别（<code>ai.classes</code>）与报警类别（<code>alarm.labels</code>）是分开的：默认只对 <code>person</code> 报警，画面仍会画所有检测框。</p></details>
+    <details class="faq"><summary>清除报警后还能恢复吗？</summary>
+      <p>不能。确认框会提示“不可恢复”，删除范围仅限报警事件及其截图；设备、模型、录像不受影响。</p></details>
+    <details class="faq"><summary>这个页面依赖哪些外部资源？</summary>
+      <p>零外部依赖：CSS/JS 内联，图标为内联 SVG，字体使用系统字体栈，因此离线也能正常打开。</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>AI 视频综合查看程序 · 内部自用 · 2026-12-01</span>
+    <span>单文件页面 · 无外部依赖 · 支持桌面与移动端</span>
+  </div>
+</footer>
+<button class="top" id="toTop" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+  /* 移动端导航 */
+  var burger = $("#burger"), links = $("#links");
+  if (burger && links) {
+    burger.addEventListener("click", function(){
+      var open = links.classList.toggle("open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+      burger.textContent = open ? "✕" : "☰";
+    });
+    links.addEventListener("click", function(e){
+      if (e.target.tagName === "A") {
+        links.classList.remove("open");
+        burger.setAttribute("aria-expanded", "false");
+        burger.textContent = "☰";
+      }
+    });
+  }
+
+  /* 复制命令 */
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+  $$(".copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var src = document.getElementById(btn.getAttribute("data-copy"));
+      if (!src) return;
+      var text = src.textContent;
+      var done = function(){
+        var old = btn.textContent;
+        btn.textContent = "已复制";
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    });
+  });
+
+  /* 验收清单进度 */
+  var KEY = "avp-accept-v1";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { saved = {}; }
+  var boxes = $$("#checklist input[type=checkbox]");
+  var fill = $("#barFill"), label = $("#barText");
+  function render(){
+    var n = boxes.filter(function(b){ return b.checked; }).length;
+    if (fill) fill.style.width = (n / boxes.length * 100) + "%";
+    if (label) label.textContent = n + " / " + boxes.length;
+  }
+  boxes.forEach(function(b){
+    b.checked = !!saved[b.getAttribute("data-k")];
+    b.addEventListener("change", function(){
+      saved[b.getAttribute("data-k")] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {}
+      render();
+    });
+  });
+  render();
+
+  /* 滚动高亮 */
+  var sections = $$("main section[id]");
+  var navLinks = $$("#links a");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        navLinks.forEach(function(a){
+          a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id);
+        });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    sections.forEach(function(s){ io.observe(s); });
+  }
+
+  /* 回到顶部 */
+  var top = $("#toTop");
+  window.addEventListener("scroll", function(){
+    if (top) top.classList.toggle("show", window.scrollY > 600);
+  }, { passive: true });
+  if (top) top.addEventListener("click", function(){
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* 只展开一个功能项 */
+  var feats = $$("details.feat");
+  feats.forEach(function(d){
+    d.addEventListener("toggle", function(){
+      if (!d.open) return;
+      feats.forEach(function(o){ if (o !== d) o.open = false; });
+    });
+  });
+})();
+</script>
+</body>
+</html>
